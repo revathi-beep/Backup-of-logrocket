@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogRocket Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⏺</span>
+        <span>LogRocket Dashboard</span>
+      </div>
+      <div class="header-actions">
+        <span id="sync-status" class="sync-status"></span>
+        <button id="sync-btn" class="btn btn-primary" onclick="syncSessions()">Sync Sessions</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Stats Bar -->
+    <section class="stats-bar" id="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Total Sessions</div>
+      </div>
+      <div class="stat-card error">
+        <div class="stat-value" id="stat-errors">—</div>
+        <div class="stat-label">Sessions with Errors</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total-errors">—</div>
+        <div class="stat-label">Total Errors</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-avg-duration">—</div>
+        <div class="stat-label">Avg Session Duration</div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="filters">
+      <input type="text" id="search" placeholder="Search by user, email, or URL..." oninput="filterSessions()" />
+      <label class="toggle-label">
+        <input type="checkbox" id="error-only" onchange="filterSessions()" />
+        Errors only
+      </label>
+    </section>
+
+    <!-- Sessions Table -->
+    <section class="table-section">
+      <div class="table-header">
+        <h2>Sessions <span id="session-count" class="count-badge">0</span></h2>
+      </div>
+      <div class="table-wrapper">
+        <table id="sessions-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Started</th>
+              <th>Duration</th>
+              <th>URL</th>
+              <th>Browser</th>
+              <th>Errors</th>
+              <th>Events</th>
+            </tr>
+          </thead>
+          <tbody id="sessions-tbody">
+            <tr><td colspan="7" class="empty-state">Click "Sync Sessions" to load data from LogRocket</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Events Drawer -->
+  <div id="events-overlay" class="overlay hidden" onclick="closeDrawer()"></div>
+  <aside id="events-drawer" class="drawer hidden">
+    <div class="drawer-header">
+      <h3 id="drawer-title">Session Events</h3>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawer-content" class="drawer-content">
+      <p class="loading-text">Loading events...</p>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
