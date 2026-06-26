@@ -7,86 +7,161 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="logo">
-        <span class="logo-icon">⏺</span>
-        <span>LogRocket Dashboard</span>
-      </div>
-      <div class="header-actions">
-        <span id="sync-status" class="sync-status"></span>
-        <button id="sync-btn" class="btn btn-primary" onclick="syncSessions()">Sync Sessions</button>
-      </div>
+
+  <!-- ── Top bar ─────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" title="Back" onclick="showList()">&#8592;</button>
+      <div class="url-bar" id="url-bar">Select a session to view</div>
+      <button class="icon-btn" title="Copy" style="font-size:13px">&#10697;</button>
+    </div>
+    <div class="topbar-tabs">
+      <button class="tab-btn active" id="tab-session">&#9654; Session Info &amp; Events</button>
+      <button class="tab-btn" id="tab-network">&#127760; Network &amp; Performance</button>
+      <button class="tab-btn" id="tab-logs">&lt;/&gt; Logs</button>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-sync" onclick="syncSessions()">&#8635; Sync</button>
+      <span id="sync-msg" class="sync-msg"></span>
     </div>
   </header>
 
-  <main>
-    <!-- Stats Bar -->
-    <section class="stats-bar" id="stats-bar">
-      <div class="stat-card">
-        <div class="stat-value" id="stat-total">—</div>
-        <div class="stat-label">Total Sessions</div>
+  <!-- ── Main layout ────────────────────────────────────────────── -->
+  <div class="layout" id="layout">
+
+    <!-- LEFT: sessions list -->
+    <section class="sessions-panel" id="sessions-panel">
+      <div class="sp-header">
+        <h2>Sessions <span id="session-count" class="badge">0</span></h2>
+        <div class="sp-filters">
+          <input type="text" id="search" placeholder="Search user, email, URL…" oninput="filterSessions()" />
+          <label class="chk-label">
+            <input type="checkbox" id="error-only" onchange="filterSessions()" /> Errors only
+          </label>
+        </div>
       </div>
-      <div class="stat-card error">
-        <div class="stat-value" id="stat-errors">—</div>
-        <div class="stat-label">Sessions with Errors</div>
+      <div class="sp-stats" id="sp-stats">
+        <div class="mini-stat"><span id="s-total">—</span><em>Sessions</em></div>
+        <div class="mini-stat err"><span id="s-err">—</span><em>With errors</em></div>
+        <div class="mini-stat"><span id="s-avg">—</span><em>Avg duration</em></div>
       </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-total-errors">—</div>
-        <div class="stat-label">Total Errors</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-avg-duration">—</div>
-        <div class="stat-label">Avg Session Duration</div>
-      </div>
+      <ul class="session-list" id="session-list">
+        <li class="empty-li">No sessions — click Sync to load data</li>
+      </ul>
     </section>
 
-    <!-- Filters -->
-    <section class="filters">
-      <input type="text" id="search" placeholder="Search by user, email, or URL..." oninput="filterSessions()" />
-      <label class="toggle-label">
-        <input type="checkbox" id="error-only" onchange="filterSessions()" />
-        Errors only
-      </label>
-    </section>
-
-    <!-- Sessions Table -->
-    <section class="table-section">
-      <div class="table-header">
-        <h2>Sessions <span id="session-count" class="count-badge">0</span></h2>
+    <!-- RIGHT: detail panel (LogRocket style) -->
+    <aside class="detail-panel" id="detail-panel">
+      <!-- User card -->
+      <div class="user-card" id="user-card">
+        <div class="user-card-row1">
+          <div class="avatar" id="detail-avatar">&#129354;</div>
+          <div class="user-info">
+            <div class="user-name" id="detail-name">Anonymous User</div>
+            <div class="user-meta" id="detail-meta">Select a session to view details</div>
+          </div>
+        </div>
+        <div class="session-nav">
+          <button class="nav-btn" title="Next session" onclick="nextSession()">&#8614; Next Session</button>
+          <button class="icon-btn-sm" title="List view">&#9776;</button>
+          <button class="icon-btn-sm" title="Loop">&#8734;</button>
+          <span class="filter-row">Filter: <span class="filter-chip">All</span></span>
+        </div>
       </div>
-      <div class="table-wrapper">
-        <table id="sessions-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Started</th>
-              <th>Duration</th>
-              <th>URL</th>
-              <th>Browser</th>
-              <th>Errors</th>
-              <th>Events</th>
-            </tr>
-          </thead>
-          <tbody id="sessions-tbody">
-            <tr><td colspan="7" class="empty-state">Click "Sync Sessions" to load data from LogRocket</td></tr>
-          </tbody>
+
+      <!-- Tabs -->
+      <div class="detail-tabs">
+        <button class="dtab active" onclick="setDTab(this,'events')">Events</button>
+        <button class="dtab" onclick="setDTab(this,'info')">Session Info</button>
+        <button class="dtab" onclick="setDTab(this,'user')">User Details</button>
+        <button class="dtab pro" onclick="setDTab(this,'summary')">Summary <span class="pro-badge">PRO</span></button>
+      </div>
+
+      <!-- Events pane -->
+      <div class="dpane" id="dpane-events">
+        <div class="event-search-row">
+          <input type="text" class="event-filter" placeholder="Filter events in this tab" id="event-filter" oninput="filterEvents()" />
+          <select class="type-select" id="event-type-select" onchange="filterEvents()">
+            <option value="">All Event Types</option>
+            <option value="navigate">Navigation</option>
+            <option value="click">Clicks</option>
+            <option value="console">Console</option>
+            <option value="network">Network</option>
+            <option value="error">Errors</option>
+          </select>
+        </div>
+        <ul class="event-list" id="event-list">
+          <li class="event-empty">Select a session to see events</li>
+        </ul>
+      </div>
+
+      <!-- Session Info pane -->
+      <div class="dpane hidden" id="dpane-info">
+        <table class="info-table" id="info-table">
+          <tr><td class="ik">Session ID</td><td class="iv" id="inf-id">—</td></tr>
+          <tr><td class="ik">Started</td><td class="iv" id="inf-start">—</td></tr>
+          <tr><td class="ik">Duration</td><td class="iv" id="inf-dur">—</td></tr>
+          <tr><td class="ik">URL</td><td class="iv" id="inf-url">—</td></tr>
+          <tr><td class="ik">Browser</td><td class="iv" id="inf-browser">—</td></tr>
+          <tr><td class="ik">OS</td><td class="iv" id="inf-os">—</td></tr>
+          <tr><td class="ik">Errors</td><td class="iv" id="inf-errors">—</td></tr>
         </table>
       </div>
-    </section>
-  </main>
 
-  <!-- Events Drawer -->
-  <div id="events-overlay" class="overlay hidden" onclick="closeDrawer()"></div>
-  <aside id="events-drawer" class="drawer hidden">
-    <div class="drawer-header">
-      <h3 id="drawer-title">Session Events</h3>
-      <button class="close-btn" onclick="closeDrawer()">✕</button>
+      <!-- User Details pane -->
+      <div class="dpane hidden" id="dpane-user">
+        <table class="info-table" id="user-table">
+          <tr><td class="ik">User ID</td><td class="iv" id="ud-id">—</td></tr>
+          <tr><td class="ik">Email</td><td class="iv" id="ud-email">—</td></tr>
+          <tr><td class="ik">Name</td><td class="iv" id="ud-name">—</td></tr>
+          <tr><td class="ik">IP Address</td><td class="iv" id="ud-ip">—</td></tr>
+          <tr><td class="ik">Location</td><td class="iv" id="ud-loc">—</td></tr>
+        </table>
+      </div>
+
+      <!-- Summary pane -->
+      <div class="dpane hidden" id="dpane-summary">
+        <div class="pro-lock">
+          <div class="pro-lock-icon">&#128274;</div>
+          <div class="pro-lock-text">Summary is a PRO feature</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ── Bottom timeline bar ────────────────────────────────────── -->
+  <footer class="timeline-bar">
+    <div class="timeline-left">
+      <span class="time-display" id="time-display">00:00.000</span>
+      <span class="time-sep">/</span>
+      <span class="time-total" id="time-total">00:00.000</span>
     </div>
-    <div id="drawer-content" class="drawer-content">
-      <p class="loading-text">Loading events...</p>
+    <div class="timeline-track-wrap">
+      <div class="timeline-track" id="timeline-track">
+        <div class="timeline-fill" id="timeline-fill" style="width:0%"></div>
+        <div class="timeline-thumb" id="timeline-thumb" style="left:0%"></div>
+        <!-- event markers injected by JS -->
+      </div>
     </div>
-  </aside>
+    <div class="timeline-controls">
+      <button class="tl-btn" title="Rewind 10s" onclick="rewind()">&#9664;&#9664; 10</button>
+      <div class="speed-btns">
+        <button class="sp-btn" data-speed="0.5" onclick="setSpeed(this)">0.5x</button>
+        <button class="sp-btn active" data-speed="1" onclick="setSpeed(this)">1x</button>
+        <button class="sp-btn" data-speed="2" onclick="setSpeed(this)">2x</button>
+        <button class="sp-btn" data-speed="4" onclick="setSpeed(this)">4x</button>
+        <button class="sp-btn" data-speed="8" onclick="setSpeed(this)">8x</button>
+      </div>
+      <label class="skip-label">
+        <input type="checkbox" id="skip-inactivity" checked /> &#10003; Skipping Inactivity
+      </label>
+    </div>
+    <div class="timeline-right">
+      <button class="tl-btn-outline">Tools</button>
+      <button class="tl-btn-outline">Share</button>
+      <button class="galileo-btn">&#10010; Ask Galileo</button>
+    </div>
+  </footer>
 
   <script src="app.js"></script>
 </body>
